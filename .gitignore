@@ -1,0 +1,10 @@
+build/
+dist/
+*.dll
+*.exe
+*.o
+*.obj
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
