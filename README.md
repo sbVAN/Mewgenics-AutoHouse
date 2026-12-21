@@ -1,5 +1,7 @@
 # AutoHouse — 全屋家具与猫咪智能统筹 Mod
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 **AutoHouse** 是面向《喵喵的结合》（Mewgenics `1.1.21239` / Steam build `25143593`）的 Mewjector API 3 原生 Mod，提供全屋家具自动重排与猫咪跨房间统筹分配功能，**可与原版 Auto Furniture 完全独立并存**。
 
 ## 核心功能
@@ -46,3 +48,8 @@
 - **5 Presets**: Early All-7 (`开荒冲全7`), Clean Unilateral Washing (`全7单边洗血闭环`), 10-Mutation All-7 Factory (`10变异全7轻度工厂`), Max Passive Inheritance (`极限技能/被动遗传`), and Combat-Ready Balance (`战斗出征平衡流`).
 - **Safe Planning & Undo**: Previews room roles, 5-stat diffs, and cat assignments; supports optional poop cleanup, atomic furniture placement, batched native cat relocation, and unified Undo.
 - **Discard Advisor & Protection**: Never deletes cats automatically during layout apply; offers single-click and multi-select batch discard inside the `建议淘汰` tab with 2-click safety confirmation, plus automatic and manual cat protection (`config/protected_cats.txt`).
+
+## License
+
+This project is licensed under [MITNC-1.0 (MIT + NO CLAUDE License)](LICENSE) (`LicenseRef-MITNC-1.0`).
+Third-party references and notices remain under their respective licenses; see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
