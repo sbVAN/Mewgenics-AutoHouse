@@ -249,6 +249,8 @@ static inline int ah_read_item_meta(const AHItem* item, AHShape* shape, int* uti
     ah_byte* end = (ah_byte*)ah_ptr(def, 0x40);
     if (start != end && (!start || end < start || (end - start) % 0xb0 || (end - start) / 0xb0 > 256)) return 0;
     *utility = 0;
+    shape->is_chastity_idol = 0;
+    shape->is_fight_idol = 0;
     int effects = 0;
     for (ah_byte* p = start; p < end; p += 0xb0) {
         char name[128];
@@ -262,11 +264,13 @@ static inline int ah_read_item_meta(const AHItem* item, AHShape* shape, int* uti
         int j = 0;
         while (j < AH_STATS && strcmp(name, stat_names[j])) j++;
         if (j < AH_STATS) shape->stats[j] += value * ((item->variant & 2) ? 2.0 : 1.0);
+        else if (!strcmp(name, "BreedSuppression") && value > 0.0) shape->is_chastity_idol = 1;
+        else if (!strcmp(name, "FightRisk") && value > 0.0) shape->is_fight_idol = 1;
         else if (value != 0.0) *utility = 1;
     }
     if (!effects) shape->stats[0] = (item->variant & 2) ? 2.0 : 1.0;
-    shape->is_chastity_idol = (strcmp(item->name, "special_suppressoridol") == 0);
-    shape->is_fight_idol = (strcmp(item->name, "special_fightidol") == 0);
+    if (!strcmp(item->name, "special_suppressoridol")) shape->is_chastity_idol = 1;
+    if (!strcmp(item->name, "special_fightidol")) shape->is_fight_idol = 1;
     return 1;
 }
 

@@ -28,8 +28,8 @@
 
 前置要求：**Mewjector v3+** 与对应版本游戏（Mewgenics `1.1.21239` / Steam build `25143593`）。
 
-- **小黑盒 Mod 管理器**：从 [GitHub Releases](https://github.com/sbVAN/Mewgenics-AutoHouse/releases) 下载 `AutoHouse_v1.0.0.zip`，直接导入并启用即可。
-- **Mewtator**：下载 `AutoHouse_v1.0.0.zip` 导入，启用 **`AutoHouse 全屋智能统筹`**（可与 `AutoFurniture` 同时启用，互不干扰）并开启 `DLL Mod Support`，通过 Mewtator 启动游戏。
+- **小黑盒 Mod 管理器**：从 [GitHub Releases](https://github.com/sbVAN/Mewgenics-AutoHouse/releases) 下载 `AutoHouse_v1.0.1.zip`，直接导入并启用即可。
+- **Mewtator**：下载 `AutoHouse_v1.0.1.zip` 导入，启用 **`AutoHouse 全屋智能统筹`**（可与 `AutoFurniture` 同时启用，互不干扰）并开启 `DLL Mod Support`，通过 Mewtator 启动游戏。
 - **手动安装**：将压缩包内的 `AutoHouse/` 解压到游戏目录 `mods/` 下，并将 `AutoHouse.dll` 移动到 `mods/AutoHouse.dll`，然后在 Steam 启动选项中加入 `-modpaths "<游戏目录>\mods\AutoHouse"`（若同时使用其他资源 Mod，请合并进同一 `-modpaths` 参数）。
 
 进入家园界面后，点击顶部中央的「全屋统筹」按钮即可使用。

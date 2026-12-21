@@ -163,6 +163,7 @@ typedef struct {
     int height;
     int area;
     int role;
+    int has_chastity;
     double before_stats[AH_STATS];
     double after_stats[AH_STATS];
     int cat_count;
@@ -178,6 +179,7 @@ typedef struct {
     int item_count;
     AHItem before_items[AH_MAX_ITEMS];
     AHItem after_items[AH_MAX_ITEMS];
+    unsigned char item_is_chastity[AH_MAX_ITEMS];
     int furniture_moves;
     int cat_count;
     AHCatInfo cats[AH_MAX_CATS];

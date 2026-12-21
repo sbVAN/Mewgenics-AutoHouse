@@ -424,11 +424,99 @@ static void test_endgame_all7_and_no_breed_overflow(void) {
     printf("[PASS] test_endgame_all7_and_no_breed_overflow (alive=35, culls=%d)\n", culls);
 }
 
+static void test_special_furniture_and_chastity_label(void) {
+    AHRoomInput* rooms = (AHRoomInput*)calloc(3, sizeof(AHRoomInput));
+    AHFurniturePool* pool = (AHFurniturePool*)calloc(1, sizeof(AHFurniturePool));
+    AHItem* out_items = (AHItem*)calloc(AH_MAX_ITEMS, sizeof(AHItem));
+    AHHousePlan* plan = (AHHousePlan*)calloc(1, sizeof(AHHousePlan));
+    AHPedigreeData* ped = (AHPedigreeData*)calloc(1, sizeof(AHPedigreeData));
+    assert(rooms && pool && out_items && plan && ped);
+
+    /* 3 rooms under SINGLE_WASH -> CORE_BREED (largest), WASH_BREED (mid), SINGLE_SEX_STOCK (smallest) */
+    const char* rnames[3] = {"RoomA", "RoomB", "RoomC"};
+    int rw[3] = {10, 9, 8};
+    for (int r = 0; r < 3; r++) {
+        ah_str_copy(rooms[r].name, sizeof(rooms[r].name), rnames[r]);
+        rooms[r].width = rw[r];
+        rooms[r].height = 6;
+        rooms[r].area = rw[r] * 6;
+    }
+
+    /* Item 0: fight idol currently placed in RoomA -> must be stowed (room[0] == 0) */
+    pool->items[0].id = 1;
+    ah_str_copy(pool->items[0].name, sizeof(pool->items[0].name), "mod_custom_chaos");
+    ah_str_copy(pool->items[0].room, sizeof(pool->items[0].room), "RoomA");
+    pool->items[0].placement[0] = 1;
+    pool->items[0].placement[1] = 1;
+    pool->items[0].placement[2] = 1;
+    pool->items[0].placement[3] = 1;
+    pool->shapes[0] = make_box_shape(1, 1, -5, 0, 0, 0, 0, 0, 0, 1);
+
+    /* Item 1: custom-named breeding-suppression item in inventory -> must land in SINGLE_SEX_STOCK (RoomC) */
+    pool->items[1].id = 2;
+    ah_str_copy(pool->items[1].name, sizeof(pool->items[1].name), "mod_custom_chastity");
+    pool->items[1].room[0] = 0;
+    pool->shapes[1] = make_box_shape(1, 1, 5, 0, 0, 0, 0, 0, 1, 0);
+    pool->count = 2;
+
+    double out_stats[AH_MAX_ROOMS][AH_STATS];
+    memset(out_stats, 0, sizeof(out_stats));
+    assert(ah_solve_house_furniture(AH_STRAT_SINGLE_WASH, 1, rooms, 3, pool, out_items, out_stats, NULL) == 1);
+    assert(out_items[0].room[0] == 0);
+    assert(strcmp(out_items[1].room, "RoomC") == 0);
+
+    /* Verify planner recognizes custom chastity item, allows mixed-sex in stock room, and updates label */
+    AHConfig cfg;
+    ah_config_defaults(&cfg);
+    cfg.strategy = AH_STRAT_SINGLE_WASH;
+    plan->room_count = 3;
+    for (int r = 0; r < 3; r++) {
+        ah_str_copy(plan->rooms[r].name, sizeof(plan->rooms[r].name), rnames[r]);
+        plan->rooms[r].role = rooms[r].role;
+        memcpy(plan->rooms[r].after_stats, out_stats[r], sizeof(double) * AH_STATS);
+        plan->rooms[r].after_stats[0] = 14.0;
+    }
+    plan->item_count = 2;
+    plan->after_items[0] = out_items[0];
+    plan->after_items[1] = out_items[1];
+    plan->item_is_chastity[0] = 0;
+    plan->item_is_chastity[1] = 1;
+
+    int s7[7] = {7, 7, 7, 7, 7, 7, 7};
+    int s6[7] = {7, 7, 7, 7, 7, 7, 5};
+    int s5[7] = {7, 7, 7, 7, 7, 5, 5};
+    /* 2 core All-7s (1M, 1F) + 2 wash cats (1M, 1F) + 2 stock cats (1M, 1F) */
+    for (int k = 0; k < 2; k++) {
+        plan->cats[k] = make_cat(100 + k, "Core", k % 2, 3, s7, 0.7, 0.05, 0.2, 0.0, 0, 0, 0, 0, 0, 0, 0, "RoomA");
+        plan->cats[2 + k] = make_cat(110 + k, "Wash", k % 2, 3, s6, 0.7, 0.05, 0.2, 0.0, 0, 0, 0, 0, 0, 0, 0, "RoomA");
+        plan->cats[4 + k] = make_cat(120 + k, "Stock", k % 2, 3, s5, 0.7, 0.05, 0.2, 0.0, 0, 0, 0, 0, 0, 0, 0, "RoomA");
+    }
+    plan->cat_count = 6;
+    ah_plan_cats_and_culls(&cfg, ped, plan);
+
+    assert(plan->rooms[2].role == AH_ROLE_SINGLE_SEX_STOCK);
+    assert(plan->rooms[2].has_chastity == 1);
+    int stock_m = 0, stock_f = 0;
+    for (int k = 0; k < plan->cat_count; k++) {
+        if (plan->cat_target_room[k] == 2) {
+            if (plan->cats[k].sex == 0) stock_m++;
+            else if (plan->cats[k].sex == 1) stock_f++;
+        }
+    }
+    assert(stock_m == 1 && stock_f == 1);
+    assert(strcmp(ah_room_role_label_zh(AH_ROLE_SINGLE_SEX_STOCK, 1), "禁欲储备") == 0);
+    assert(strcmp(ah_room_role_label_zh(AH_ROLE_SINGLE_SEX_STOCK, 0), "单性别储备") == 0);
+
+    free(rooms); free(pool); free(out_items); free(plan); free(ped);
+    printf("[PASS] test_special_furniture_and_chastity_label\n");
+}
+
 int main(void) {
     test_config_roundtrip();
     test_wright_coi_and_wash();
     test_presets_furniture_and_culls();
     test_endgame_all7_and_no_breed_overflow();
+    test_special_furniture_and_chastity_label();
     test_real_save();
     printf("ALL TESTS PASSED\n");
     return 0;

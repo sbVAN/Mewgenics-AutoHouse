@@ -604,6 +604,11 @@ next_chastity_room:;
     for (int m = 0; m < mov_count; m++) {
         out_items[mov_idx[m]].room[0] = 0;
     }
+    for (int i = 0; i < pool->count; i++) {
+        if (!pool->immovable[i] && pool->shapes[i].is_fight_idol) {
+            out_items[i].room[0] = 0;
+        }
+    }
     int draw_order = 0;
     for (int i = 0; i < pool->count; i++) {
         if (pool->immovable[i] && out_items[i].room[0]) {

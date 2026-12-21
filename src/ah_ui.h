@@ -354,6 +354,7 @@ static DWORD WINAPI ah_worker_proc(LPVOID ignored) {
     p->item_count = ah_work.pool.count;
     for (int i = 0; i < p->item_count; i++) {
         p->before_items[i] = ah_work.pool.items[i];
+        p->item_is_chastity[i] = (unsigned char)(ah_work.pool.shapes[i].is_chastity_idol ? 1 : 0);
         if (!ah_same_item_placement(&p->before_items[i], &p->after_items[i])) {
             p->furniture_moves++;
         }
@@ -857,7 +858,7 @@ static inline void ah_refresh_panel_content(double x, double y, double s) {
             ah_ctrl_show(row, "AHPrevRow", x, y - (138.0 + i * 62.0) * s, s, 42);
             char rlbl[64], title[140], stats[180];
             ah_room_label_zh(rp->name, rlbl);
-            snprintf(title, sizeof(title), "%s · %s", rlbl, ah_role_label_zh(rp->role));
+            snprintf(title, sizeof(title), "%s · %s", rlbl, ah_room_role_label_zh(rp->role, rp->has_chastity));
             snprintf(stats, sizeof(stats),
                 "舒适 %.0f→%.0f   刺激 %.0f→%.0f   健康 %.0f→%.0f   变异 %.0f→%.0f   吸引 %.0f→%.0f",
                 rp->before_stats[0], rp->after_stats[0],

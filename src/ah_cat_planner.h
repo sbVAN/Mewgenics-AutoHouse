@@ -218,11 +218,16 @@ static inline const char* ah_role_label_zh(int role) {
     }
 }
 
+static inline const char* ah_room_role_label_zh(int role, int has_chastity) {
+    if (role == AH_ROLE_SINGLE_SEX_STOCK && has_chastity) return "禁欲储备";
+    return ah_role_label_zh(role);
+}
+
 static inline int ah_room_has_chastity(const AHHousePlan* plan, int r_idx) {
     const char* rname = plan->rooms[r_idx].name;
     for (int i = 0; i < plan->item_count; i++) {
         if (!strcmp(plan->after_items[i].room, rname) &&
-            !strcmp(plan->after_items[i].name, "special_suppressoridol")) {
+            (plan->item_is_chastity[i] || !strcmp(plan->after_items[i].name, "special_suppressoridol"))) {
             return 1;
         }
     }
@@ -246,6 +251,7 @@ static inline void ah_plan_cats_and_culls(
     }
     for (int r = 0; r < R; r++) {
         plan->rooms[r].cat_count = 0;
+        plan->rooms[r].has_chastity = ah_room_has_chastity(plan, r);
         room_cap[r] = ah_room_comfort_cap(plan->rooms[r].after_stats);
         ah_str_copy(plan->rooms[r].summary, sizeof(plan->rooms[r].summary), "待分配");
     }
@@ -497,7 +503,7 @@ static inline void ah_plan_cats_and_culls(
     for (int r = 0; r < R; r++) {
         if (!strcmp(plan->rooms[r].summary, "待分配")) {
             snprintf(plan->rooms[r].summary, sizeof(plan->rooms[r].summary),
-                "%d只 | %s", plan->rooms[r].cat_count, ah_role_label_zh(plan->rooms[r].role));
+                "%d只 | %s", plan->rooms[r].cat_count, ah_room_role_label_zh(plan->rooms[r].role, plan->rooms[r].has_chastity));
         }
     }
 

@@ -16,7 +16,8 @@ BUILD = ROOT / "build"
 STAGE = BUILD / "AutoHouse"
 GCC = Path(r"Z:\mingw64\bin\gcc.exe")
 MEWTATOR_MOD = Path(r"Z:\喵喵的结合工具\Mewtator\mods\AutoHouse")
-DIST_ZIP = Path(r"Z:\喵喵的结合工具\小黑盒导入用Zip\AutoHouse_v1.0.0.zip")
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+DIST_ZIP = Path(rf"Z:\喵喵的结合工具\小黑盒导入用Zip\AutoHouse_v{VERSION}.zip")
 
 
 def main() -> None:
